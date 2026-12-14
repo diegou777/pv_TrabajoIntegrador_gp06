@@ -26,9 +26,11 @@ export const loginAdministrador = async (usuario, password) => {
     throw new Error("Usuario o contraseña incorrectos.");
   }
 
-  const { password: _, ...adminSeguro } = adminEncontrado;
+const adminSeguro = { ...adminEncontrado };
 
-  return adminSeguro;
+delete adminSeguro.password;
+
+return adminSeguro;
 };
 
 export const obtenerSesionAdmin = () => {

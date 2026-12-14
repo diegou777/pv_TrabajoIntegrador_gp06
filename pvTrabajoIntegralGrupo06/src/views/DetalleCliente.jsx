@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAdmin } from "../hooks/useAdmin";
 import {
@@ -68,10 +68,10 @@ const DetalleCliente = () => {
             },
           },
         });
-      } catch (err) {
-        setMensaje("Error en la conexión al eliminar el cliente.");
-        setAbrirMensaje(true);
-      }
+    } catch {
+    setMensaje("Error en la conexión al eliminar el cliente.");
+    setAbrirMensaje(true);
+    } 
     }
   };
 
@@ -100,7 +100,7 @@ const DetalleCliente = () => {
     );
   }
 
-  const { email, username, password, name, phone, address } = cliente;
+  const { email, username, name, phone, address } = cliente;
 
   return (
     <Container maxWidth="md" sx={{ mt: 5, mb: 5 }}>
@@ -189,7 +189,7 @@ const DetalleCliente = () => {
             </Typography>
 
             <Typography>
-              <strong>Contraseña:</strong> {password}
+                <strong>Contraseña:</strong> No disponible por seguridad.
             </Typography>
           </Paper>
 

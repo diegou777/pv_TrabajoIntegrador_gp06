@@ -5,7 +5,7 @@ import {
   guardarSesionAdmin,
   eliminarSesionAdmin,
 } from "../services/adminService";
-
+// eslint-disable-next-line react-refresh/only-export-components
 export const AdminContext = createContext();
 
 export const AdminProvider = ({ children }) => {

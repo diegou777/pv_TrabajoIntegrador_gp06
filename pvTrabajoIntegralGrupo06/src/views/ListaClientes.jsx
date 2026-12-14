@@ -23,7 +23,6 @@ import { useClientesEliminados } from "../hooks/useClientesEliminados";
 
 const ListaClientes = () => {
   const [clientes, setClientes] = useState([]);
-  const [clientesFiltrados, setClientesFiltrados] = useState([]);
   const [busqueda, setBusqueda] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -36,49 +35,65 @@ const ListaClientes = () => {
   const { marcarClienteEliminado, obtenerClienteEliminado } =
     useClientesEliminados();
 
+
+
+ 
+useEffect(() => {
+  let activo = true;
+
   const cargarClientes = async () => {
     try {
-      setLoading(true);
-      setError(null);
-
       const datos = await obtenerClientes();
+
+      if (!activo) return;
 
       if (location.state?.eliminado) {
         marcarClienteEliminado(location.state.eliminado);
-        navigate(location.pathname, { replace: true, state: null });
+
+        navigate(location.pathname, {
+          replace: true,
+          state: null,
+        });
       }
 
       setClientes(datos);
-      setClientesFiltrados(datos);
-      setUltimaActualizacion(new Date().toLocaleString("es-AR"));
-    } catch (error) {
-      setError("No se pudieron cargar los clientes.");
+      setError(null);
+
+      setUltimaActualizacion(
+        new Date().toLocaleString("es-AR")
+      );
+    } catch {
+      if (activo) {
+        setError("No se pudieron cargar los clientes.");
+      }
     } finally {
-      setLoading(false);
+      if (activo) {
+        setLoading(false);
+      }
     }
   };
 
-  useEffect(() => {
-    cargarClientes();
-  }, []);
+  cargarClientes();
 
-  useEffect(() => {
-    const resultado = clientes.filter(
-      (cliente) =>
-        cliente.name.lastname.toLowerCase().includes(busqueda.toLowerCase()) ||
-        cliente.address.city.toLowerCase().includes(busqueda.toLowerCase())
-    );
+  return () => {
+    activo = false;
+  };
+}, [location.state, location.pathname, navigate, marcarClienteEliminado]);
 
-    setClientesFiltrados(resultado);
-  }, [busqueda, clientes]);
 
-  const handleClienteCreado = (nuevoCliente) => {
-  const listaActualizada = [...clientes, nuevoCliente].sort(
-    (a, b) => Number(a.id) - Number(b.id)
+const clientesFiltrados = clientes.filter(
+  (cliente) =>
+    cliente.name.lastname.toLowerCase().includes(busqueda.toLowerCase()) ||
+    cliente.address.city.toLowerCase().includes(busqueda.toLowerCase())
+);
+
+const handleClienteCreado = (nuevoCliente) => {
+  setClientes((previos) =>
+    [...previos, nuevoCliente].sort(
+      (a, b) => Number(a.id) - Number(b.id)
+    )
   );
 
-  setClientes(listaActualizada);
-  setClientesFiltrados(listaActualizada);
   setModalOpen(false);
 };
 

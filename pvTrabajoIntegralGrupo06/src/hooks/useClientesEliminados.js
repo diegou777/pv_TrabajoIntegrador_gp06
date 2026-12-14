@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 
 const STORAGE_KEY = "clientes_eliminados";
 
@@ -17,21 +17,26 @@ export const useClientesEliminados = () => {
     );
   });
 
-  const marcarClienteEliminado = (eliminado) => {
-    setClientesEliminados((previos) => {
-      const yaExiste = previos.some((item) => item.id === eliminado.id);
+const marcarClienteEliminado = useCallback((eliminado) => {
+  setClientesEliminados((previos) => {
+    const yaExiste = previos.some(
+      (item) => item.id === eliminado.id
+    );
 
-      if (yaExiste) {
-        return previos;
-      }
+    if (yaExiste) {
+      return previos;
+    }
 
-      const nuevaLista = [...previos, eliminado];
+    const nuevaLista = [...previos, eliminado];
 
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(nuevaLista));
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(nuevaLista)
+    );
 
-      return nuevaLista;
-    });
-  };
+    return nuevaLista;
+  });
+}, []);
 
   const obtenerClienteEliminado = (id) => {
     return clientesEliminados.find((item) => item.id === id);
